@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Trip Planner India</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 20px;
+      background: linear-gradient(to right, #d4fc79, #96e6a1); /* soft green gradient */
+      color: #2f4f2f;
+    }
+    h1 { text-align: center; color: #145a32; }
+    h2 { color: #1e8449; margin-top: 30px; }
+    .section { margin-top: 40px; }
+    .state {
+      cursor: pointer;
+      display: inline-block;
+      margin: 8px;
+      padding: 10px 15px;
+      border-radius: 8px;
+      background: #27ae60; /* green button */
+      color: white;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    .state:hover {
+      background: #2ecc71; /* lighter green hover */
+      transform: scale(1.1);
+    }
+    #attractions {
+      margin-top: 20px;
+      padding: 15px;
+      background: #eafaf1; /* pale green box */
+      border-radius: 10px;
+    }
+    #calculator {
+      margin-top: 40px;
+      padding: 20px;
+      border-radius: 10px;
+      background: #fdfdfd;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    input, button {
+      padding: 8px;
+      margin: 5px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #16a085; /* teal-green button */
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover { background: #1abc9c; }
+  </style>
+</head>
+<body>
+  <h1>🌿 Trip Planner India</h1>
+  
+  <!-- India Section -->
+  <div class="section">
+    <h2>🇮🇳 Explore India</h2>
+    <div id="indiaStates"></div>
+  </div>
+  
+  <div id="attractions"></div>
+  
+  <div id="calculator">
+    <h2>💰 Trip Cost Calculator</h2>
+    <label>Estimated Trip Cost (₹): </label>
+    <input type="number" id="tripCost" placeholder="Enter cost"><br><br>
+    
+    <label>Monthly Deposit (₹): </label>
+    <input type="number" id="deposit" placeholder="Enter deposit"><br><br>
+    
+    <button onclick="calculateSavings()">Calculate Savings Time</button>
+    
+    <div id="result" style="margin-top:15px; font-weight:bold;"></div>
+  </div>
+  
+  <script>
+    // India states + attractions + cost
+    const indiaData = {
+      "Karnataka": { places: ["Mysore Palace", "Coorg", "Hampi"], cost: 8000 },
+      "Kerala": { places: ["Munnar", "Alleppey Backwaters", "Kochi Fort"], cost: 12000 },
+      "Tamil Nadu": { places: ["Marina Beach", "Meenakshi Temple", "Ooty"], cost: 10000 },
+      "Goa": { places: ["Baga Beach", "Dudhsagar Falls", "Fort Aguada"], cost: 9000 },
+      "Rajasthan": { places: ["Jaipur City Palace", "Udaipur Lake", "Jaisalmer Fort"], cost: 18000 },
+      "Delhi": { places: ["Red Fort", "Qutub Minar", "India Gate"], cost: 16000 },
+      "Uttar Pradesh": { places: ["Taj Mahal", "Varanasi Ghats", "Agra Fort"], cost: 14000 },
+      "West Bengal": { places: ["Victoria Memorial", "Darjeeling", "Sundarbans"], cost: 17000 },
+      "Punjab": { places: ["Golden Temple", "Wagah Border", "Jallianwala Bagh"], cost: 15000 },
+      "Assam": { places: ["Kaziranga National Park", "Majuli Island"], cost: 20000 },
+      "Himachal Pradesh": { places: ["Shimla", "Manali", "Dharamshala"], cost: 16000 },
+      "Odisha": { places: ["Konark Sun Temple", "Puri Jagannath Temple"], cost: 15000 },
+      "Madhya Pradesh": { places: ["Khajuraho Temples", "Sanchi Stupa"], cost: 17000 },
+      "Bihar": { places: ["Bodh Gaya", "Nalanda University"], cost: 14000 },
+      "Jharkhand": { places: ["Dassam Falls", "Betla National Park"], cost: 13000 },
+      "Gujarat": { places: ["Gir National Park", "Somnath Temple"], cost: 18000 },
+      "Telangana": { places: ["Charminar", "Golconda Fort"], cost: 12000 },
+      "Andhra Pradesh": { places: ["Tirupati Temple", "Araku Valley"], cost: 14000 },
+      "Chhattisgarh": { places: ["Chitrakote Falls", "Sirpur"], cost: 13000 },
+      "Jammu & Kashmir": { places: ["Dal Lake", "Gulmarg"], cost: 22000 },
+      "Uttarakhand": { places: ["Rishikesh", "Nainital"], cost: 16000 },
+      "Nagaland": { places: ["Kohima", "Dzukou Valley"], cost: 20000 },
+      "Meghalaya": { places: ["Shillong", "Cherrapunji"], cost: 19000 },
+      "Manipur": { places: ["Loktak Lake", "Imphal"], cost: 18000 },
+      "Tripura": { places: ["Ujjayanta Palace", "Neermahal"], cost: 15000 },
+      "Arunachal Pradesh": { places: ["Tawang Monastery", "Ziro Valley"], cost: 22000 },
+      "Sikkim": { places: ["Gangtok", "Nathula Pass"], cost: 20000 }
+    };
+    
+    // Generate India state buttons
+    const indiaDiv = document.getElementById("indiaStates");
+    Object.keys(indiaData).forEach(state => {
+      const btn = document.createElement("span");
+      btn.className = "state";
+      btn.innerText = state;
+      btn.onclick = () => showAttractions(state, indiaData[state]);
+      indiaDiv.appendChild(btn);
+    });
+    
+    function showAttractions(name, data) {
+      document.getElementById("attractions").innerHTML = 
+        `<h3>✨ Top Attractions in ${name}:</h3><ul>` + 
+        data.places.map(item => `<li>${item}</li>`).join('') + 
+        `</ul><p><b>Estimated Cost (from Bengaluru): ₹${data.cost}</b></p>`;
+      
+      // Auto-fill calculator with cost
+      document.getElementById("tripCost").value = data.cost;
+    }
+    
+    function calculateSavings() {
+      const cost = parseFloat(document.getElementById("tripCost").value);
+      const deposit = parseFloat(document.getElementById("deposit").value);
+      const rate = 0.08 / 12; // monthly interest
+      
+      if (isNaN(cost) || isNaN(deposit) || deposit <= 0) {
+        document.getElementById("result").innerHTML = "⚠️ Please enter valid values.";
+        return;
+      }
+      
+      let months = 0;
+      let balance = 0;
+      
+      while (balance < cost) {
+        balance += deposit;
+        balance += balance * rate; // interest applied monthly
+        months++;
+      }
+      
+      const years = (months / 12).toFixed(1);
+      document.getElementById("result").innerHTML = 
+        `✅ You will need about <b>${months}</b> months (~${years} years) to save for your trip.`;
+    }
+  </script>
+</body>
+</html>
